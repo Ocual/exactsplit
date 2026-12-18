@@ -1,0 +1,1 @@
+{"currency_exponent":2,"discount":{"amount":"5.00"},"items":[{"name":"Pizza","price":"20.00","shared_by":["Alice","Bob","Carol"]},{"name":"Wine","price":"15.00","shared_by":{"Alice":"2","Bob":"1"}},{"name":"Salad","price":"9.99","shared_by":["Carol"]}],"participants":["Alice","Bob","Carol"],"tax":{"rate_bps":875},"tip":{"rate_bps":1500}}

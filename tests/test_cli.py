@@ -105,6 +105,38 @@ class TestCliHostile(unittest.TestCase):
         proc = run_cli([])
         self.assertEqual(proc.returncode, 2)
 
+    def test_bom_and_trailing_garbage(self):
+        # A UTF-8 BOM and trailing data are refused, not silently
+        # stripped: strict JSON in, or a clean error out.
+        code = self.assert_clean_error(run_cli(
+            ["split"],
+            b'\xef\xbb\xbf{"total":"1.00","shares":{"A":"1"}}'))
+        self.assertEqual(code, "INVALID_JSON")
+        code = self.assert_clean_error(run_cli(
+            ["split"], b'{"total":"1.00","shares":{"A":"1"}} garbage'))
+        self.assertEqual(code, "INVALID_JSON")
+
+    def test_ambiguous_and_out_of_range_stages(self):
+        # Non-zero tax with subtotals cancelling to zero has no
+        # proportional basis; an absurd rate is out of range. Both
+        # are clean errors, never a guessed allocation.
+        doc = {"participants": ["A", "B"],
+               "items": [{"name": "x", "price": "10.00",
+                          "shared_by": ["A"]},
+                         {"name": "r", "price": "-10.00",
+                          "shared_by": ["B"]}],
+               "tax": {"amount": "1.00"}}
+        code = self.assert_clean_error(
+            run_cli(["bill"], json.dumps(doc).encode()))
+        self.assertEqual(code, "AMBIGUOUS_ALLOCATION")
+        doc = {"participants": ["A"],
+               "items": [{"name": "x", "price": "1.00",
+                          "shared_by": ["A"]}],
+               "tax": {"rate_bps": 999999999}}
+        code = self.assert_clean_error(
+            run_cli(["bill"], json.dumps(doc).encode()))
+        self.assertEqual(code, "OUT_OF_RANGE")
+
     def test_many_participants(self):
         doc = {"participants": ["P%d" % i for i in range(1000)],
                "items": [{"name": "X", "price": "10.00",

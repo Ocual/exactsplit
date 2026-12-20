@@ -19,12 +19,12 @@ python3 -m exactsplit money 1,234.5               # validate an amount
 python3 -m unittest discover -s tests -v
 ```
 
-56 tests: hand-computed cases, seeded property tests (2,000 random
+58 tests: hand-computed cases, seeded property tests (2,000 random
 splits checked for conservation, fairness and determinism), a
 malformed/ambiguous-input corpus, and CLI tests through a real
 subprocess, including hostile inputs (empty, invalid UTF-8, duplicate
 JSON keys, floats, 2 MiB input, 5,000-digit integers, 5,000-deep
-nesting). Every hostile input exits 2 with one JSON error object on
+nesting, UTF-8 BOM, trailing garbage). Every hostile input exits 2 with one JSON error object on
 stderr — never a traceback.
 
 ## The problem
